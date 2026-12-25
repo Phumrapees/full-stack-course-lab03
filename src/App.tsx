@@ -24,9 +24,10 @@
 
 import { useState } from "react";
 import type { Equipment } from "./types";
+import { AddForm } from "./components/AddForm";
 import { EquipmentList } from "./components/EquipmentList";
 import { loadItems, saveItems } from "./data/store";
-import { borrowItem, listAvailable, removeItem, returnItem } from "./domain/borrowRules";
+import { addItem, borrowItem, listAvailable, removeItem, returnItem } from "./domain/borrowRules";
 
 // ผู้ยืมของแอปนี้ ลบ // ข้างหน้าเมื่อเริ่ม CP2
 const USER_ID = "ก้อง";
@@ -37,28 +38,42 @@ export default function App() {
   //const available = listAvailable(items).length;
   const [items, setItems] = useState<Equipment[]>(loadItems);
   const available = listAvailable(items).length;
+  const [message, setMessage] = useState("");
+
+  function runRule(computeNext: () => Equipment[]): boolean {
+    try {
+      const next = computeNext();
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+      return true;
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
+      return false;
+    }
+  }
+
+  function handleAdd(name: string): boolean {
+    return runRule(() => addItem(items, name));
+  }
 
   function handleBorrow(id: number): void {
-    const next = borrowItem(items, id, USER_ID);
-    setItems(next);
-    saveItems(next);
+    runRule(() => borrowItem(items, id, USER_ID));
   }
 
   function handleReturn(id: number): void {
-    const next = returnItem(items, id);
-    setItems(next);
-    saveItems(next);
+    runRule(() => returnItem(items, id));
   }
 
   function handleRemove(id: number): void {
-    const next = removeItem(items, id);
-    setItems(next);
-    saveItems(next);
+    runRule(() => removeItem(items, id));
   }
 
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+      <AddForm onAdd={handleAdd} />
+      {message !== "" && <p role="alert">{message}</p>}
       <p>
         มีอุปกรณ์ {items.length} รายการ · ว่าง {available}
       </p>
