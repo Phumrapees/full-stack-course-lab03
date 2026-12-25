@@ -22,13 +22,25 @@
 //      แล้วแสดงฟอร์มด้วย {open && <AddForm ... />}
 //   3. หลังเรียนช่วง F: ย้าย useEffect จากข้อ 1 ไปไว้ที่ src/hooks/useDocumentTitle.ts
 
+import { EquipmentList } from "./components/EquipmentList";
+import { loadItems } from "./data/store";
+import { listAvailable } from "./domain/borrowRules";
+
 // ผู้ยืมของแอปนี้ ลบ // ข้างหน้าเมื่อเริ่ม CP2
 // const USER_ID = "ก้อง";
 
+
 export default function App() {
+  const items = loadItems();
+  const available = listAvailable(items).length;
+
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+      <p>
+        มีอุปกรณ์ {items.length} รายการ · ว่าง {available}
+      </p>
+      <EquipmentList items={items} />
     </main>
   );
 }
