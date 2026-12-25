@@ -21,6 +21,7 @@
 //   2. เพิ่ม state open (เริ่มที่ true) กับปุ่ม "ซ่อนฟอร์ม" / "เปิดฟอร์ม"
 //      แล้วแสดงฟอร์มด้วย {open && <AddForm ... />}
 //   3. หลังเรียนช่วง F: ย้าย useEffect จากข้อ 1 ไปไว้ที่ src/hooks/useDocumentTitle.ts
+import { useDocumentTitle } from "./hooks/useDocumentTitle";
 
 import { useState } from "react";
 import type { Equipment } from "./types";
@@ -38,6 +39,10 @@ export default function App() {
   //const available = listAvailable(items).length;
   const [items, setItems] = useState<Equipment[]>(loadItems);
   const available = listAvailable(items).length;
+
+  const [open, setOpen] = useState(true);
+  useDocumentTitle(`ว่าง ${available} ชิ้น`);
+
   const [message, setMessage] = useState("");
 
   function runRule(computeNext: () => Equipment[]): boolean {
@@ -72,7 +77,12 @@ export default function App() {
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
-      <AddForm onAdd={handleAdd} />
+      
+      <button type="button" onClick={() => setOpen((prev) => !prev)}>
+        {open ? "ซ่อนฟอร์ม" : "เปิดฟอร์ม"}
+      </button>
+      {open && <AddForm onAdd={handleAdd} />}
+
       {message !== "" && <p role="alert">{message}</p>}
       <p>
         มีอุปกรณ์ {items.length} รายการ · ว่าง {available}
