@@ -11,16 +11,26 @@ import { EquipmentRow } from "./EquipmentRow";
 
 //   - รับ onBorrow, onReturn, onRemove จาก App แล้วส่งต่อให้ EquipmentRow
 interface ListProps {
-  items: Equipment[]
+  items: Equipment[];
+  onBorrow: (id: number) => void;
+  onReturn: (id: number) => void;
+  onRemove: (id: number) => void;
 }
-export function EquipmentList({items}:ListProps) {
+//export function EquipmentList({items}:ListProps) {
+export function EquipmentList({ items, onBorrow, onReturn, onRemove }: ListProps) {
   //return <ul>
   //  {items.map((item))}
   //</ul>;
   return (
     <ul>
       {items.map((item) => (
-        <EquipmentRow key={item.id} item={item} />
+        <EquipmentRow
+          key={item.id}
+          item={item}
+          onBorrow={onBorrow}
+          onReturn={onReturn}
+          onRemove={onRemove}
+        />
       ))}
     </ul>
   );
